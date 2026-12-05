@@ -306,6 +306,7 @@
 <span class="d">$</span> ls ./shipped
 expedia/   <span class="d">rag-chat-agents (production)</span>
 worknest/  <span class="d">ios app — live on App Store</span>
+ledgerlens/ <span class="d">invoice-vs-po review (open source)</span>
 
 <span class="d">$</span> ls ./building
 codebase-qa/ <span class="d">langgraph agent</span> <span class="n">[demo soon]</span>
@@ -327,7 +328,7 @@ deterministic guardrails · privacy by design</pre>
       <!-- PROJECTS -->
       <section id="projects">
         <div class="sec-head"><span class="idx">01</span><h2>Projects</h2></div>
-        <p class="sec-sub">Three kinds of AI work: a consumer product I own end to end, an enterprise system running in production, and an open demo built to be inspected.</p>
+        <p class="sec-sub">Four kinds of AI work: a consumer product I own end to end, an enterprise system running in production, and open-source systems built to be inspected — including LedgerLens, the invoice-review workflow I walk through live in interviews.</p>
 
         <!-- WorkNest -->
         <article class="project">
@@ -390,6 +391,43 @@ deterministic guardrails · privacy by design</pre>
             <span class="tag">LangChain</span><span class="tag">Azure OpenAI</span><span class="tag">Milvus</span><span class="tag">RAGAS</span><span class="tag">Giskard</span><span class="tag">Python</span>
           </div>
           <p class="demo-note">Internal system — no public demo. The pipeline above is the public-safe version of the architecture.</p>
+        </article>
+
+        <!-- LedgerLens -->
+        <article class="project">
+          <div class="project-top">
+            <div>
+              <h3>LedgerLens — Invoice vs PO Review</h3>
+              <div class="org">Personal project · LangGraph workflow · Python</div>
+            </div>
+            <span class="badge badge-shipped">● On GitHub</span>
+          </div>
+          <p class="desc">
+            Accounts-payable teams check every invoice against its purchase order by hand before paying it —
+            slow work, and the failures are expensive: the wrong price, a wrong total, the same invoice paid
+            twice. LedgerLens does the first pass automatically. It reads the invoice, checks every number
+            against the PO, and hands a human only the problems, each with its evidence. <strong>The LLM only
+            reads; deterministic code does the math; a person still makes every pay / don't-pay decision.</strong>
+            It's the inspectable, open-source counterpart to my internal Expedia work — built to be opened
+            and walked through live in an interview.
+          </p>
+          <ul class="points">
+            <li><b>LLM extracts only</b> — pdfplumber + one LLM node into a Pydantic schema, every field carrying an evidence quote and page number, validated programmatically. Document text is treated as data, never instructions.</li>
+            <li><b>Deterministic rules engine</b> — R01–R11 as a YAML config file, all money math in integer cents: totals and tax recomputed, quantity / price / vendor matched against the PO, duplicates hard-blocked.</li>
+            <li><b>Human owns the money decision</b> — PASS / REVIEW / BLOCK tiers route through a LangGraph interrupt; the reviewer approves, rejects, or edits a field and re-runs the rules — every action audit-logged with a required comment.</li>
+            <li><b>Evals first, with ground truth I created</b> — 15 synthetic invoice/PO pairs generated with seeded defects and written labels before any system code; a missed duplicate is a release-blocking eval gate (BLOCK recall must be 1.00, flag precision ≥ 0.85).</li>
+          </ul>
+          <div class="pipe">invoice pdf <span class="d">→</span> parse <span class="d">→</span> extract <span class="n">+ evidence</span> <span class="d">→</span> rules <span class="n">R01–R11</span> <span class="d">→</span> tier <span class="n">PASS | REVIEW | BLOCK</span> <span class="d">→</span> human gate <span class="d">→</span> report + audit log</div>
+          <div class="tags">
+            <span class="tag">LangGraph</span><span class="tag">Pydantic</span><span class="tag">pdfplumber</span><span class="tag">YAML rules config</span><span class="tag">SQLite</span><span class="tag">Gradio</span>
+          </div>
+          <div class="project-actions">
+            <a class="btn btn-ghost" href="https://github.com/tsinghualn/ledgerlens" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+              View source on GitHub
+            </a>
+          </div>
+          <p class="demo-note">Deliberately a LangGraph workflow, not an autonomous agent — the steps are known in advance, so the system stays predictable and testable. Demo star: invoice #12 carries a unit-price mismatch, a wrong grand total, and a prompt-injection attempt in its notes field — extracted as data, while the real flags still fire. Onboarding a new document type means a new schema + rules file, not new code.</p>
         </article>
 
         <!-- Codebase Q&A -->
